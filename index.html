@@ -1,0 +1,41 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Proplast — Redirecting…</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; color: #e2e8f0; }
+    .box { max-width: 28rem; padding: 1.5rem; text-align: center; }
+    a { color: #38bdf8; }
+    .muted { color: #94a3b8; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1 style="font-size:1.25rem;margin:0 0 .5rem">Proplast</h1>
+    <p id="msg">Finding the live system…</p>
+    <p class="muted">Bookmark this page. It always sends you to the working link.</p>
+    <p class="muted" id="fallback" hidden></p>
+  </div>
+  <script>
+    const MAIN = 'https://proplast.rgmc.ph';
+    const msg = document.getElementById('msg');
+    const fallback = document.getElementById('fallback');
+    function go(url) { msg.textContent = 'Opening live system…'; location.replace(url); }
+    async function resolve() {
+      try {
+        const res = await fetch('current.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('no current.json');
+        const data = await res.json();
+        if (data && data.url) { go(String(data.url)); return; }
+      } catch (e) {}
+      msg.textContent = 'Could not read backup pointer. Trying main site…';
+      fallback.hidden = false;
+      fallback.innerHTML = 'If nothing opens, use <a href="' + MAIN + '">' + MAIN + '</a>';
+      go(MAIN);
+    }
+    resolve();
+  </script>
+</body>
+</html>
