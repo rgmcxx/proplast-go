@@ -20,16 +20,27 @@
   </div>
   <script>
     const MAIN = 'https://proplast.rgmc.ph';
+    const SOURCES = [
+      'https://raw.githubusercontent.com/rgmcxx/proplast-go/main/current.json',
+      'current.json'
+    ];
     const msg = document.getElementById('msg');
     const fallback = document.getElementById('fallback');
     function go(url) { msg.textContent = 'Opening live system…'; location.replace(url); }
+    async function loadPointer() {
+      for (const src of SOURCES) {
+        try {
+          const res = await fetch(src + (src.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && data.url) return String(data.url);
+        } catch (e) {}
+      }
+      return null;
+    }
     async function resolve() {
-      try {
-        const res = await fetch('current.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('no current.json');
-        const data = await res.json();
-        if (data && data.url) { go(String(data.url)); return; }
-      } catch (e) {}
+      const url = await loadPointer();
+      if (url) { go(url); return; }
       msg.textContent = 'Could not read backup pointer. Trying main site…';
       fallback.hidden = false;
       fallback.innerHTML = 'If nothing opens, use <a href="' + MAIN + '">' + MAIN + '</a>';
